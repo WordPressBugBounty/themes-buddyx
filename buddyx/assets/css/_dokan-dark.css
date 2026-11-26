@@ -306,6 +306,14 @@ React layout, only section 1 needs re-checking.
     background-color: var(--bx-color-bg-muted);
 }
 
+/* Below 768px Dokan stacks table rows into cards and paints each cell #fff, which left white
+   cards with light product names (1.09 to 1) in dark mode. Let the row surface show through. */
+@media (max-width: 767px) {
+    [data-bx-mode="dark"] .dokan-dashboard .dokan-table tbody tr td {
+        background-color: transparent;
+    }
+}
+
 [data-bx-mode="dark"] .dokan-dashboard .dokan-table-striped > tbody > tr:hover > td,
 [data-bx-mode="dark"] .dokan-dashboard .dokan-table-hover > tbody > tr:hover > td {
     background-color: var(--bx-color-bg-elevated);

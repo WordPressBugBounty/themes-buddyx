@@ -5,6 +5,10 @@
  * @package buddyx
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! function_exists( 'buddyx_is_truthy' ) ) {
 	/**
 	 * Boolean-equivalence helper for theme_mod values.
@@ -54,7 +58,7 @@ if ( ! function_exists( 'buddyx_get_icon' ) ) {
 	 * Inline SVG markup for one of the theme's own icons.
 	 *
 	 * The theme draws its icons itself so they never depend on Font Awesome,
-	 * which the site owner can turn off (Customizer > Site Performance). The
+	 * which the site owner can turn off (Customizer > Performance). The
 	 * paths are Font Awesome Free 6.6.0 (CC BY 4.0), so the icons look the same
 	 * as the font glyphs they replace. The width keeps the glyph's own advance
 	 * (viewBox width / 512), sized by font-size like the font was; the
@@ -186,6 +190,26 @@ if ( ! function_exists( 'buddyx_bbp_no_breadcrumb' ) ) {
 	}
 }
 add_filter( 'bbp_no_breadcrumb', 'buddyx_bbp_no_breadcrumb' );
+
+if ( ! function_exists( 'buddyx_bbp_rtl_default_styles' ) ) {
+	/**
+	 * On RTL sites bbPress loads its LTR sheet and then its full RTL copy on top,
+	 * so every side-specific rule is applied twice (reply text pushed in 130px from
+	 * both sides). Load only the RTL copy, under the bbp-default handle so styles
+	 * that depend on that handle keep working. LTR sites are not touched.
+	 *
+	 * @param array $styles bbPress default styles, keyed by handle.
+	 * @return array
+	 */
+	function buddyx_bbp_rtl_default_styles( $styles ) {
+		if ( is_rtl() && isset( $styles['bbp-default'], $styles['bbp-default-rtl'] ) ) {
+			$styles['bbp-default']['file'] = $styles['bbp-default-rtl']['file'];
+			unset( $styles['bbp-default-rtl'] );
+		}
+		return $styles;
+	}
+}
+add_filter( 'bbp_default_styles', 'buddyx_bbp_rtl_default_styles' );
 
 if ( ! function_exists( 'buddyx_edd_button_color_class' ) ) {
 	/**
@@ -605,9 +629,9 @@ if ( ! function_exists( 'buddyx_categorized_blog' ) ) {
  */
 if ( ! function_exists( 'buddyx_404_redirect' ) ) {
 	/**
-	 * Redirects 404 error pages to a custom page set in the theme customizer.
-	 * This optimized version only runs necessary code when on a 404 page and
-	 * adds more efficient checks.
+	 * Shows a custom page set in the theme customizer on 404 error pages, with a real 404 status.
+	 * The URL stays the requested one and the response stays a 404, so search
+	 * engines do not index it as a soft 404.
 	 *
 	 * @return void
 	 */
@@ -621,8 +645,7 @@ if ( ! function_exists( 'buddyx_404_redirect' ) ) {
 		// resolves to a 404 (e.g. rtMedia's activity upload POST to
 		// */upload/, or any plugin that posts to an unregistered BP
 		// sub-route) must fall through so a later template_redirect handler
-		// - or WordPress's own 404 response - can deal with it, instead of
-		// being 301'd to the custom 404 page and losing its body.
+		// - or WordPress's own 404 response - can deal with it.
 		$request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
 		if ( ! in_array( $request_method, array( 'GET', 'HEAD' ), true ) ) {
 			return;
@@ -634,18 +657,13 @@ if ( ! function_exists( 'buddyx_404_redirect' ) ) {
 			return;
 		}
 
-		// Get the custom 404 page ID - retrieve from theme mod only once.
-		$redirect_page_id = get_theme_mod( 'buddyx_404_page', 0 );
-
-		// Only proceed with redirection if a valid page ID exists.
-		if ( ! empty( $redirect_page_id ) && get_post_status( $redirect_page_id ) === 'publish' ) {
-			$redirect_url = get_permalink( $redirect_page_id );
-
-			// Only redirect if we got a valid URL.
-			if ( ! empty( $redirect_url ) ) {
-				wp_safe_redirect( $redirect_url, 301 );
-				exit;
-			}
+		// Show the chosen page in place of the 404 template, keeping the 404 status and the requested URL.
+		$page_id = (int) get_theme_mod( 'buddyx_404_page', 0 );
+		if ( $page_id && 'publish' === get_post_status( $page_id ) && 'page' === get_post_type( $page_id ) ) {
+			global $wp_query;
+			$wp_query->query( array( 'page_id' => $page_id ) );
+			status_header( 404 );
+			nocache_headers();
 		}
 	}
 

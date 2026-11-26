@@ -305,3 +305,45 @@ if ( ! function_exists( 'buddyx_ld_render_single_course_start' ) ) {
 	}
 }
 add_action( 'buddyx_entry_content_before', 'buddyx_ld_render_single_course_start' );
+
+if ( ! function_exists( 'buddyx_ld_topic_has_theme_trail' ) ) {
+	/**
+	 * Whether this request is a topic page whose title bar already printed the theme
+	 * trail (Home > Courses > Course > Lesson > Topic). Focus mode has no theme title
+	 * bar, so LearnDash keeps its own trail there.
+	 *
+	 * @return bool
+	 */
+	function buddyx_ld_topic_has_theme_trail() {
+		return is_singular( 'sfwd-topic' )
+			&& did_action( 'buddyx_after_breadcrumb' )
+			&& buddyx_is_truthy( get_theme_mod( 'site_breadcrumbs', buddyx_defaults( 'site-breadcrumbs' ) ) );
+	}
+}
+
+if ( ! function_exists( 'buddyx_ld_topic_breadcrumb_keys' ) ) {
+	/**
+	 * One trail on topic pages, Classic design: drop LearnDash's segments when the
+	 * theme trail is shown; its status badge stays.
+	 *
+	 * @param array $keys Breadcrumb keys LearnDash prints.
+	 * @return array
+	 */
+	function buddyx_ld_topic_breadcrumb_keys( $keys ) {
+		return buddyx_ld_topic_has_theme_trail() ? array() : $keys;
+	}
+}
+add_filter( 'learndash_breadcrumbs_keys', 'buddyx_ld_topic_breadcrumb_keys' );
+
+if ( ! function_exists( 'buddyx_ld_topic_modern_breadcrumbs' ) ) {
+	/**
+	 * One trail on topic pages, Modern design: an empty list makes LearnDash skip its trail.
+	 *
+	 * @param array $breadcrumbs Breadcrumbs.
+	 * @return array
+	 */
+	function buddyx_ld_topic_modern_breadcrumbs( $breadcrumbs ) {
+		return buddyx_ld_topic_has_theme_trail() ? array() : $breadcrumbs;
+	}
+}
+add_filter( 'learndash_template_views_topic_breadcrumbs', 'buddyx_ld_topic_modern_breadcrumbs' );

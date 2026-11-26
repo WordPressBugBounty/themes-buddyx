@@ -139,7 +139,8 @@ body:not(.single):not(.archive) .entry-content {
 	align-items: center;
 }
 
-.wp-block-cover__inner-container > * {
+/* Constrained covers take their width from core's layout (and the owner's Content width); other covers keep the theme width. */
+.wp-block-cover__inner-container:not(.is-layout-constrained) > * {
 	max-width: var(--content-width);
 	margin-left: auto;
 	margin-right: auto;

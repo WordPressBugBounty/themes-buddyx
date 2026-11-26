@@ -32,7 +32,7 @@
 .bx-color-mode-toggle__btn:hover,
 .bx-color-mode-toggle__btn:focus-visible {
     color: var(--bx-color-menu-hover, var(--color-menu-hover, currentColor));
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: var(--bx-color-hover-tint);
     outline: 0;
 }
 
@@ -81,12 +81,6 @@
     display: none;
 }
 
-/* Dark mode subtle adjustment: hover background flips. */
-:root[data-bx-mode="dark"] .bx-color-mode-toggle__btn:hover,
-:root[data-bx-mode="dark"] .bx-color-mode-toggle__btn:focus-visible {
-    background-color: rgba(255, 255, 255, 0.08);
-}
-
 /* RTL: margin uses logical property already, nothing to mirror. */
 
 /* Reduced motion: drop the 200ms transition. */
@@ -96,9 +90,8 @@
     }
 }
 
-/* Mobile viewport: tighter spacing in the header row. */
-@media (max-width: 640px) {
-    .bx-color-mode-toggle-header {
-        margin: 0 2px;
-    }
+/* The toggle's 32px box insets its 20px icon by 6px, so take 6px off its margin to keep the visible
+   gap the same as the other header icons. */
+.bx-color-mode-toggle-header {
+    margin: 0 calc(var(--bx-header-icon-gap, 20px) / 2 - 6px);
 }
