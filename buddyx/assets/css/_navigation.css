@@ -853,6 +853,25 @@ body.admin-bar .site-header-wrapper.has-sticky-header {
     justify-content: center;
 }
 
+/* The toggle is a real button: no browser button chrome, and the owner's Menu Color and Menu Hover
+   Color, like the header links beside it. */
+.search > button.search-icon {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--bx-color-menu-fg, var(--bx-color-fg, #111));
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.search > button.search-icon:hover {
+    color: var(--bx-color-menu-hover, var(--bx-color-accent, #c92a2b));
+}
+
 .menu-icons-wrapper #searchform input[type="submit"] {
     width: 45px;
     height: 45px;

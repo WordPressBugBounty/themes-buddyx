@@ -1358,6 +1358,14 @@ html[data-bx-mode="dark"] .learndash-wrapper.learndash-wrapper .ld-course-status
     }
 }
 
+/* LearnDash centres its quiz buttons on phones but leaves their label at text-align: left, so the label sat to one side
+   of the centred button. Match the label to the button. */
+@media (max-width: 640px) {
+    .learndash-wrapper .wpProQuiz_content :is(.wpProQuiz_button, .wpProQuiz_button2) {
+        text-align: center;
+    }
+}
+
 .wpProQuiz_forms input[type="text"],
 .wpProQuiz_forms input[type="email"],
 .wpProQuiz_forms input[type="number"],
